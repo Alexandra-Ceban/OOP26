@@ -16,14 +16,16 @@ public class Main {
            //DAY5
           Formatter f = new Formatter();
             ConsoleSink s = new ConsoleSink();
-             Logger validatorLogger = new Logger("ParenthesesValidator", f, s);
             Logger.setLevel(LogLevel.TRACE);
         
+            //composition
+            Logger demo = new Logger("CompositionDemo"); 
+            demo.info("Composition: this logger owns its parts");
 
-        ParenthesesValidator input1= new ParenthesesValidator(validatorLogger);
+        /*  ParenthesesValidator input1= new ParenthesesValidator(validatorLogger);
           String input_user="((00)))";
          boolean result = input1.isValid(input_user);
-          System.out.println(result);
+          System.out.println(result);  */ 
 
             mgrLog = new Logger("DisplayManager", f, s);
             dispLog = new Logger("Display", f, s);
@@ -35,8 +37,8 @@ public class Main {
 
         managers.add(m1);
         managers.add(m2);
-        Display lg = new Display("LG=877", 40, 122, 722, mgrLog);
-        Display samsung = new Display("Samsung-9872", 2092, 107, 112f, mgrLog);
+        Display lg = new Display("LG=877", 40, 122, 722, dispLog);
+        Display samsung = new Display("Samsung-9872", 2092, 107, 112f, dispLog);
 
         displays.add(lg);
         displays.add(samsung);
@@ -44,8 +46,7 @@ public class Main {
         m1.assignDisplay(samsung);
         m1.assignDisplay(lg);
         m2.assignDisplay(samsung);
-         m1.assist();
-        Display bought=m1.buyDisplay(samsung);
+        m1.assist();
         
        //DAY6
       

@@ -9,7 +9,7 @@ public class DisplayManager{
     public DisplayManager(String name, Logger l1){
         this.name=name;
         this.l1=l1;
-        l1.trace("A display was created %!", name);
+        l1.trace("A manager was created %!", name);
     }
     public void assignDisplay(Display d){
         if(assignedDisplays.contains(d)){

@@ -17,7 +17,7 @@ public class Display {
         this.ppi=ppi;
         this.l2=l2;
         
-        l2.trace( "% with % width and % height and % pixels was created",model,width,height,ppi );
+        l2.trace( "% with % width and % height and % ppi was created",model,width,height,ppi );
      }
      public String getModel(){
       return this.model;
@@ -26,7 +26,7 @@ public class Display {
       return this.ppi;
      }
 
-
+//convert
      private double diagonal(){
         return Math.sqrt((double)width*width + (double)height*height)/ppi;
      }
@@ -52,8 +52,8 @@ public class Display {
         double p1=this.ppi;
          double p2=other.ppi;
 
-         String name3 = model + " (" + String.format("%.1f", p1) + "\")";
-         String name4 = other.model + " (" + String.format("%.1f", p2) + "\")";
+         String name3 = model + " (" + String.format("%.1f", p1) + " ppi)";
+         String name4 = other.model + " (" + String.format("%.1f", p2) + " ppi)";
 
          if(p1>p2){
             return name3+" is sharper than "+ name4;
