@@ -5,17 +5,17 @@ import java.util.List;
 
 public class Main {
 
-    private static final List<DisplayManager> managers= new ArrayList<>();
+   /*   private static final List<DisplayManager> managers= new ArrayList<>();
      private static final List<Display> displays= new ArrayList<>();
      private static Logger parseLog;
       private static Logger mgrLog;
-       private static Logger dispLog;
+       private static Logger dispLog; */
     public static void main(String[] args) throws IOException{
         
        
           
            //DAY5
-          Formatter f = new PatternFormatter();
+         /*  Formatter f = new PatternFormatter();
             ConsoleSink s = new ConsoleSink();
              Logger validatorLogger = new Logger("ParenthesesValidator", LogLevel.TRACE,f, s);
            
@@ -59,7 +59,7 @@ public class Main {
         }
 
         
-       }
+       } */
      
        //testing Config
        Config config= Config.load("logger.conf");
@@ -89,11 +89,43 @@ public class Main {
             System.err.println("ERROR: " + e.getMessage());
         }
 
+        //Day5
 
-        
+         Queue<Integer> numbers = new LinkedQueue<>();
+        numbers.enqueue(10);
+        numbers.enqueue(20);
+        numbers.enqueue(30);
+        System.out.println(numbers.dequeue());   // 10  (first in, first out)
+        System.out.println(numbers.size());      // 2
+
+        // 2) Strings with MyChoice (grows past its starting size of 2)
+        Queue<String> words = new MyChoice<>();
+        words.enqueue("a");
+        words.enqueue("b");
+        words.enqueue("c");
+        System.out.println(words.dequeue());     // a
+
+        // 3) CircularQueue: full -> exception
+        Queue<Integer> small = new CircularQueue<>(2);
+        small.enqueue(1);
+        small.enqueue(2);
+        System.out.println(small.isFull());      // true
+        try {
+            small.enqueue(3);                    // too many
+        } catch (QueueFullException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+
+        // 4) Empty -> exception
+        Queue<Integer> empty = new LinkedQueue<>();
+        try {
+            empty.dequeue();
+        } catch (QueueEmptyException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
        
     }
-     private static boolean hasArgs(String[] a, int count, String usage, int LineNumber){
+    /*  private static boolean hasArgs(String[] a, int count, String usage, int LineNumber){
         if (a.length==count) return true;
         parseLog.error("Line %: Usage %",LineNumber, usage);
         return false;
@@ -217,9 +249,9 @@ public class Main {
         catch(NumberFormatException e){
             parseLog.error("Line %: Invalid number in DISPLAY command",  lineNumber);
         }
-    }
+    } */
 
-}
+}     
         
 
     
