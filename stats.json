@@ -1,13 +1,13 @@
 {
-    "SEED": 42,
-    "TOTAL": 35,
-    "REJECTED": 5,
-    "ELECTRIC": 15,
-    "GAS": 15,
-    "PEOPLE": 15,
-    "ROBOTS": 15,
+    "SEED": 1796202657,
+    "TOTAL": 30,
+    "REJECTED": 0,
+    "ELECTRIC": 14,
+    "GAS": 16,
+    "PEOPLE": 16,
+    "ROBOTS": 14,
     "DINING": 16,
     "NOT_DINING": 14,
-    "DINING_BY": {"PEOPLE": 8, "ROBOTS": 8},
-    "CONSUMPTION": {"ELECTRIC": 445, "GAS": 460}
+    "DINING_BY": {"PEOPLE": 9, "ROBOTS": 7},
+    "CONSUMPTION": {"ELECTRIC": 415, "GAS": 482}
 }

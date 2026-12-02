@@ -65,6 +65,31 @@ public class Main {
        Config config= Config.load("logger.conf");
        LoggerFactory factory= new LoggerFactory(config);
        Logger logger=factory.create("Dispatch");
+
+       // Lab3
+
+       String fileName = "cars.txt";
+
+        try {
+            CarReader filereader = ChooseReader.forFile(fileName);
+
+            List<Car> cars = filereader.read();
+
+     
+
+            for (Car car : cars) {
+                System.out.println(car);
+            }
+
+            System.out.println("----------------------------");
+            System.out.println("Valid cars: " + cars.size());
+            System.out.println("Rejected cars: " + filereader.getRejected());
+
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println("ERROR: " + e.getMessage());
+        }
+
+
         
        
     }

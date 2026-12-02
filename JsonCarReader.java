@@ -3,99 +3,121 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class JsonCarReader implements CarReader {
-    
-    private final Path file;
-      private int rejected=0;
 
-    public JsonCarReader (String fileName){
-       this.file=Path.of(fileName);
+    private final Path file;
+    private int rejected = 0;
+
+    public JsonCarReader(String fileName) {
+        this.file = Path.of(fileName);
     }
 
     @Override
     public List<Car> read() throws IOException {
         List<Car> cars = new ArrayList<>();
-        String text = Files.readString(file);
-        JsonArray array = JsonParser.parseString(text).getAsJsonArray();
 
-        for (JsonElement element : array) {
+        String text = Files.readString(file);
+
+        Pattern pattern = Pattern.compile("\\{([^{}]*)\\}");
+        Matcher matcher = pattern.matcher(text);
+
+        while (matcher.find()) {
             try {
-                cars.add(parse(element));
+                cars.add(parse(matcher.group(1)));
             } catch (InvalidCarException e) {
                 rejected++;
                 System.err.println("ERROR " + e.getMessage());
             }
         }
+
         return cars;
     }
 
-    @Override
-    public int getRejected() { return rejected; }
+    private Car parse(String text) throws InvalidCarException {
+        int id = readInt(text, "id");
 
-    private Car parse(JsonElement element) throws InvalidCarException {
-        if (!element.isJsonObject()) {
-            throw new InvalidCarException("entry is not an object: " + element);
-        }
-        JsonObject o = element.getAsJsonObject();
-
-        int id = readInt(o, "id", "?");
-
-        String typeText = readString(o, "type", id);
+        String typeText = readString(text, "type");
         Type type;
-        try { type = Type.valueOf(typeText); }
-        catch (IllegalArgumentException e) {
-            throw new InvalidCarException("car " + id + ": unknown type " + typeText);
+
+        try {
+            type = Type.valueOf(typeText);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidCarException("Unknown type: " + typeText);
         }
 
-        String passText = readString(o, "passengers", id);
+        String passText = readString(text, "passengers");
         Passengers passengers;
-        try { passengers = Passengers.valueOf(passText); }
-        catch (IllegalArgumentException e) {
-            throw new InvalidCarException("car " + id + ": unknown passengers " + passText);
+
+        try {
+            passengers = Passengers.valueOf(passText);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidCarException("Unknown passengers: " + passText);
         }
 
-        JsonElement d = o.get("isDining");
-        if (d == null || d.isJsonNull()
-                || !d.isJsonPrimitive() || !d.getAsJsonPrimitive().isBoolean()) {
-            throw new InvalidCarException("car " + id + ": isDining missing or not true/false");
-        }
-        boolean dining = d.getAsBoolean();
+        boolean dining = readBoolean(text, "isDining");
 
-        int consumption = readInt(o, "consumption", String.valueOf(id));
+        int consumption = readInt(text, "consumption");
+
         if (consumption < 0) {
-            throw new InvalidCarException("car " + id + ": negative consumption " + consumption);
+            throw new InvalidCarException("Negative consumption");
         }
 
         return new Car(id, type, passengers, dining, consumption);
     }
 
-    private String readString(JsonObject o, String field, Object id) throws InvalidCarException {
-        JsonElement e = o.get(field);
-        if (e == null || e.isJsonNull()) {          // missing field or "field": null
-            throw new InvalidCarException("car " + id + ": missing " + field);
+    private String readString(String text, String field)
+            throws InvalidCarException {
+
+        Matcher m = Pattern.compile(
+            "\"" + field + "\"\\s*:\\s*\"([^\"]*)\""
+        ).matcher(text);
+
+        if (!m.find()) {
+            throw new InvalidCarException("Missing or invalid " + field);
         }
-        if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString()) {
-            throw new InvalidCarException("car " + id + ": " + field + " is not a string");
-        }
-        return e.getAsString();
+
+        return m.group(1);
     }
 
-    private int readInt(JsonObject o, String field, Object id) throws InvalidCarException {
-        JsonElement e = o.get(field);
-        if (e == null || e.isJsonNull()) {
-            throw new InvalidCarException("car " + id + ": missing " + field);
+    private int readInt(String text, String field)
+            throws InvalidCarException {
+
+        Matcher m = Pattern.compile(
+            "\"" + field + "\"\\s*:\\s*(-?\\d+)"
+        ).matcher(text);
+
+        if (!m.find()) {
+            throw new InvalidCarException("Missing or invalid " + field);
         }
+
         try {
-            if (!e.getAsJsonPrimitive().isNumber()) throw new NumberFormatException();
-            return e.getAsBigDecimal().intValueExact();   // rejects 3.5, accepts 39
-        } catch (RuntimeException ex) {
-            throw new InvalidCarException("car " + id + ": " + field + " is not an integer: " + e);
+            return Integer.parseInt(m.group(1));
+        } catch (NumberFormatException e) {
+            throw new InvalidCarException("Invalid integer: " + field);
         }
+
+        
+    }
+
+    private boolean readBoolean(String text, String field)
+            throws InvalidCarException {
+
+        Matcher m = Pattern.compile(
+            "\"" + field + "\"\\s*:\\s*(true|false)"
+        ).matcher(text);
+
+        if (!m.find()) {
+            throw new InvalidCarException("Missing or invalid " + field);
+        }
+
+        return Boolean.parseBoolean(m.group(1));
+    }
+
+    @Override
+    public int getRejected() {
+        return rejected;
     }
 }

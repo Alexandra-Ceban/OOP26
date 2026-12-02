@@ -34,6 +34,13 @@ public class Car {
     return isDining;
    }
 
+   public String toString(){
+    return "Car{"+ " id="+id +", type=" + type +
+            ", passengers=" + p +
+            ", isDining=" + isDining +
+            ", consumption=" + consumption +
+            '}';
+   }
    
 
 }
