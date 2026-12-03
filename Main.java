@@ -123,6 +123,17 @@ public class Main {
         } catch (QueueEmptyException e) {
             System.out.println("Caught: " + e.getMessage());
         }
+
+        //day6 
+         Stop a = new Stop(new ElectricStation(), new PeopleDinner());
+        Stop b = new Stop(new ElectricStation(), null);          // no restaurant
+        Stop c = new Stop(new GasStation(), new RobotDinner());
+
+         a.service(new Car(7,  Type.ELECTRIC, Passengers.PEOPLE, true,  20));
+        b.service(new Car(8,  Type.ELECTRIC, Passengers.ROBOTS, true,  15)); // wants dinner, but stop b has none
+        c.service(new Car(12, Type.GAS,      Passengers.ROBOTS, true,  8));
+
+        Stats.print();
        
     }
     /*  private static boolean hasArgs(String[] a, int count, String usage, int LineNumber){
