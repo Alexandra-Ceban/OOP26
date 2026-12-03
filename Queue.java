@@ -3,6 +3,7 @@ interface Queue<T> {
     T dequeue();
     int size();
     boolean isEmpty();
+    //not every queue has a fixed capacity
     default boolean isFull(){
         return false;
     }
@@ -24,9 +25,11 @@ class LinkedQueue<T> implements Queue<T>{
       @Override
       public void enqueue(T item){
         Node<T> node= new Node<>(item);
+        //if queue is empty then head=tail=node
         if(tail==null){
             head=tail=node;
         }
+        //else connect the old last Node to the new Node and also move tail
         else{
             tail.next=node;
             tail=node;
@@ -37,6 +40,7 @@ class LinkedQueue<T> implements Queue<T>{
       @Override
       public T dequeue() {
           if(isEmpty()) throw new QueueEmptyException();
+          //save the first element and move head to the next Node
           T item=head.value;
           head=head.next;
           if(head==null) tail=null;
@@ -108,8 +112,10 @@ class MyChoice<T> implements Queue<T>
     private int size = 0;
 
    
-    public MyChoice() {
-        data = (T[]) new Object[2];
+        @SuppressWarnings("unchecked")
+    public MyChoice(int initialCapacity) {
+        if (initialCapacity <= 0) throw new IllegalArgumentException("capacity must be > 0");
+        data = (T[]) new Object[initialCapacity];
     }
 
     @Override
