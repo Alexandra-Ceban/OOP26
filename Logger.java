@@ -9,16 +9,8 @@ public  class Logger{
        private Sink sink;
        
       
-       //composition quick logger with 0 setup
-       //we build internally the formatter and sink
-      public Logger(String name){
-       this.name=name;
-       this.formatNew=new PatternFormatter();
-       this.sink= new ConsoleSink();
-      
-      }
-
-      //aggregation- plug in customed shared parts
+      //aggregation- the formatter and sink come from outside (LoggerFactory),
+      //so Logger knows only the interfaces Formatter and Sink, never the concrete classes
       public Logger(String name,LogLevel level, Formatter formatNew, Sink sink ){
            this.name = name;
            this.formatNew = formatNew;

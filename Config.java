@@ -19,6 +19,9 @@ public class Config {
                   if(line.isEmpty() || line.startsWith("#")){
                     continue;
                   }
+                  if(!line.contains("=")){
+                    continue; //a line without '=' is not a setting, skip it (no crash)
+                  }
                   String[] parts= line.split("=",2); //splitting in 2 parts
                   String key= parts[0].trim();
                   String value= parts[1].trim();

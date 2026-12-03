@@ -7,36 +7,34 @@ import java.util.List;
 public class Main {
 
   
+    // Run:  java Main stations-good.conf
     public static void main(String[] args) throws IOException{
-        
-       
-    
-       //testing Config
-        Config config = Config.load("logger.conf");
-        LoggerFactory factory = new LoggerFactory(config);
-        Logger logger = factory.create("Dispatch");
 
-        // Lab3: read cars
-        String fileName = "cars.txt";
+        // 1. the config file name comes from the command line
+        if (args.length == 0) {
+            System.out.println("Usage: java Main <config-file>");
+            return;
+        }
+        String configFile = args[0];
 
         try {
-            CarReader filereader = ChooseReader.forFile(fileName);
+            // 2. one config file for everything: input, serve.every, log.*, station.*
+            Config config = Config.load(configFile);
+            LoggerFactory factory = new LoggerFactory(config);
+            Logger logger = factory.create("Dispatch");
+
+            // 3. read the cars
+            String carsFile = config.getOr("input", "cars.txt");
+            CarReader filereader = ChooseReader.forFile(carsFile, logger);
             List<Car> cars = filereader.read();
+            int rejected = filereader.getRejected();
 
-            for (Car car : cars) {
-                System.out.println(car);
-            }
-
-            System.out.println("----------------------------");
-            System.out.println("Valid cars: " + cars.size());
-            System.out.println("Rejected cars: " + filereader.getRejected());
-
-            // Lab 10: stations from stations.conf (file order kept by StationFactory)
+            // 4. build the stations (StationFactory keeps the file order)
             Stats stats = new Stats();   // one shared object for all stations
-            List<CarStation> stations = StationFactory.fromFile(Path.of("stations.conf"), stats);
-            Config stationsConfig = Config.load("stations.conf");   // only for serve.every
-            int serveEvery = Integer.parseInt(stationsConfig.getOr("serve.every", "4"));
+            List<CarStation> stations = StationFactory.fromFile(Path.of(configFile), stats, logger);
+            int serveEvery = Integer.parseInt(config.getOr("serve.every", "5"));
 
+            // 5. send every car to a station
             Dispatcher dispatcher = new Dispatcher(stations, serveEvery, logger);
             int unserved = 0;
             for (Car car : cars) {
@@ -47,13 +45,20 @@ public class Main {
                     unserved++;
                 }
             }
-            dispatcher.finish();
+            dispatcher.finish();   // serve the cars that are still waiting
 
-            stats.print();
-            System.out.println("Unserved cars: " + unserved);
+            // 6. final statistics
+            int total = cars.size() + rejected;
+            logger.info("Final stats: served %, rejected %, unserved %",
+                    stats.getServed(), rejected, unserved);
+            stats.printJson(total, rejected);
+            System.out.println("Served: " + stats.getServed());
+            System.out.println("Rejected: " + rejected);
+            System.out.println("Unserved: " + unserved);
 
         } catch (IOException | IllegalArgumentException e) {
             System.err.println("ERROR: " + e.getMessage());
+            return;
         }
 
         // Day 5: queue tests

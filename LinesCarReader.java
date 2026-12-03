@@ -6,29 +6,33 @@ import java.nio.file.Path;
 
 public class LinesCarReader implements CarReader{
       private final Path file;
+      private final Logger logger;
       private int rejected=0;
 
-    public LinesCarReader (String fileName){
+    public LinesCarReader (String fileName, Logger logger){
        this.file=Path.of(fileName);
+       this.logger=logger;
     }
 
-    @Override 
+    @Override
     public List<Car> read() throws IOException{
         List <Car> cars= new ArrayList<>();
         for(String line: Files.readAllLines(file)){
             if(line.isBlank()) continue;
             try{
-                cars.add(parse(line));
+                Car car=parse(line);
+                cars.add(car);
+                logger.trace("Car % was read", car.getId());
             }
             catch(InvalidCarException e){
                 rejected++;
-                System.out.println("ERROR "+e.getMessage());
+                logger.error("Invalid car: %", e.getMessage());
             }
         }
         return cars;
     }
 
-    @Override 
+    @Override
     public int getRejected(){
         return rejected;
     }
@@ -47,12 +51,13 @@ public class LinesCarReader implements CarReader{
             throw new InvalidCarException("Line "+line+": BAD ID "+w[0]);
         }
 
+        // valueOf("HYDROGEN") throws IllegalArgumentException (NOT NumberFormatException)
         Type type;
         try{
             type=Type.valueOf(w[1]);
         }
-        catch(NumberFormatException e){
-            throw new InvalidCarException("car "+id+":uknown type "+w[1]);
+        catch(IllegalArgumentException e){
+            throw new InvalidCarException("car "+id+": unknown type "+w[1]);
         }
 
 
@@ -60,8 +65,8 @@ public class LinesCarReader implements CarReader{
         try{
             p=Passengers.valueOf(w[2]);
         }
-        catch(NumberFormatException e){
-            throw new InvalidCarException("car "+id+": uknown passengers "+w[2]);
+        catch(IllegalArgumentException e){
+            throw new InvalidCarException("car "+id+": unknown passengers "+w[2]);
         }
 
         if(!w[3].equals("true")&& !w[3].equals("false")){
@@ -77,7 +82,7 @@ public class LinesCarReader implements CarReader{
             throw new InvalidCarException("car "+ id+" consumption is not a number: "+w[4]);
         }
         if(consumption<0){
-            throw new InvalidCarException("Car "+ id+ " :negative consumption "+consumption);
+            throw new InvalidCarException("car "+ id+ ": negative consumption "+consumption);
         }
 
         return new Car(id, type, p, isDining, consumption);

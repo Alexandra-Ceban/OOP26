@@ -9,10 +9,12 @@ import java.util.regex.Pattern;
 public class JsonCarReader implements CarReader {
 
     private final Path file;
+    private final Logger logger;
     private int rejected = 0;
 
-    public JsonCarReader(String fileName) {
+    public JsonCarReader(String fileName, Logger logger) {
         this.file = Path.of(fileName);
+        this.logger = logger;
     }
 
     @Override
@@ -26,10 +28,12 @@ public class JsonCarReader implements CarReader {
 
         while (matcher.find()) {
             try {
-                cars.add(parse(matcher.group(1)));
+                Car car = parse(matcher.group(1));
+                cars.add(car);
+                logger.trace("Car % was read", car.getId());
             } catch (InvalidCarException e) {
                 rejected++;
-                System.err.println("ERROR " + e.getMessage());
+                logger.error("Invalid car: %", e.getMessage());
             }
         }
 
