@@ -1,5 +1,6 @@
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,29 +31,26 @@ public class Main {
             System.out.println("Valid cars: " + cars.size());
             System.out.println("Rejected cars: " + filereader.getRejected());
 
-            // Day 6: stations from config
-            List<String> stationConfig = List.of(
-                "# name = fuel restaurant queue capacity",
-                "station.north = ELECTRIC PEOPLE circular 8",
-                "station.south = ELECTRIC ROBOTS linked 0",
-                "station.express = GAS PEOPLE circular 4",
-                "station.pump-kin = GAS ROBOTS array 8");
-
+            // Lab 10: stations from stations.conf (file order kept by StationFactory)
             Stats stats = new Stats();   // one shared object for all stations
-            List<CarStation> stations = StationFactory.fromLines(stationConfig, stats);
+            List<CarStation> stations = StationFactory.fromFile(Path.of("stations.conf"), stats);
+            Config stationsConfig = Config.load("stations.conf");   // only for serve.every
+            int serveEvery = Integer.parseInt(stationsConfig.getOr("serve.every", "4"));
 
+            Dispatcher dispatcher = new Dispatcher(stations, serveEvery, logger);
+            int unserved = 0;
             for (Car car : cars) {
-                if (!place(car, stations)) {
-                    // every matching queue is full: serve everyone, then try again
-                    for (CarStation s : stations) s.serveCars();
-                    if (!place(car, stations)) {
-                        System.out.println("No station for " + car);
-                    }
+                try {
+                    dispatcher.dispatch(car);
+                } catch (NoStationException e) {
+                    logger.error(e.getMessage());
+                    unserved++;
                 }
             }
+            dispatcher.finish();
 
-            for (CarStation s : stations) s.serveCars();
             stats.print();
+            System.out.println("Unserved cars: " + unserved);
 
         } catch (IOException | IllegalArgumentException e) {
             System.err.println("ERROR: " + e.getMessage());
@@ -88,20 +86,6 @@ public class Main {
         } catch (QueueEmptyException e) {
             System.out.println("Caught: " + e.getMessage());
         }
-    }
-
-    // puts the car in the first matching station that has room
-    private static boolean place(Car car, List<CarStation> stations) {
-        for (CarStation s : stations) {
-            if (!s.canServe(car)) continue;
-            try {
-                s.addCar(car);
-                return true;
-            } catch (QueueFullException e) {
-                // this station is full, try the next one
-            }
-        }
-        return false;
     }
        
     }

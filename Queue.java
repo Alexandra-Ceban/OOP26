@@ -64,6 +64,7 @@ class CircularQueue<T> implements Queue<T>{
    private int head=0;
    private int size=0;
 
+   @SuppressWarnings("unchecked")
    public CircularQueue(int capacity){
     if(capacity<=0){
         throw new IllegalArgumentException("capacity must be>0");
@@ -119,8 +120,9 @@ class MyChoice<T> implements Queue<T>
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void enqueue(T item) {
-        if (size == data.length) {            
+        if (size == data.length) {          
            
             T[] bigger = (T[]) new Object[data.length * 2];
             for (int i = 0; i < size; i++) bigger[i] = data[i];

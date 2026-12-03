@@ -15,6 +15,7 @@ final class StationFactory {
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i).trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
+            if (!line.startsWith(PREFIX)) continue;   // e.g. serve.every belongs to Config
             try {
                 stations.add(parse(line, stats));
             } catch (ConfigException e) {

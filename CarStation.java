@@ -18,6 +18,8 @@ class CarStation {
         return !car.getIsDining() || dining.accepts(car.getP());
     }
 
+    boolean isFull() { return queue.isFull(); }
+
     void addCar(Car car) { queue.enqueue(car); }
 
     void serveCars() {

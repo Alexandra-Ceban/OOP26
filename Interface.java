@@ -68,9 +68,3 @@ class RobotDinner implements Dineable {
         stats.robots();
     }
 }
-
-
-// unchecked on purpose: nobody catches it, so a broken config closes the program
-class ConfigException extends RuntimeException {
-    public ConfigException(String message) { super(message); }
-}
